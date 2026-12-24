@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#183b35" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="description" content="GPT-Food 家庭食品库存管理" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="styles.css" />
+  <title>GPT-Food</title>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand"><div class="brand-mark">G</div><div><div class="brand-name">GPT-Food</div><div class="brand-sub">家庭食品库存管理</div></div></div>
+      <button id="accountBtn" class="icon-btn" aria-label="账户">☻</button>
+    </header>
+
+    <main>
+      <section id="authView" class="auth-view hidden">
+        <div class="auth-card">
+          <div class="eyebrow">WELCOME HOME</div><h1>把家里的食物，<br>管理得井井有条。</h1>
+          <p class="muted">登录后与家庭成员共享库存、采购和保质期信息。</p>
+          <label>邮箱<input id="email" type="email" autocomplete="email" placeholder="name@example.com"></label>
+          <label>密码<input id="password" type="password" autocomplete="current-password" placeholder="至少 6 位"></label>
+          <div class="auth-actions"><button id="signInBtn" class="btn primary">登录</button><button id="signUpBtn" class="btn secondary">注册账户</button></div>
+          <p id="authMessage" class="hint"></p>
+        </div>
+      </section>
+
+      <section id="householdView" class="auth-view hidden">
+        <div class="auth-card">
+          <div class="eyebrow">FAMILY SPACE</div><h1>建立家庭库存空间</h1>
+          <p class="muted">一位家庭成员创建空间，其他成员使用邀请码加入。</p>
+          <label>家庭名称<input id="householdName" placeholder="例如：李家" maxlength="40"></label>
+          <button id="createHouseholdBtn" class="btn primary full">创建家庭空间</button>
+          <div class="or-line"><span>或</span></div>
+          <label>家庭邀请码<input id="inviteCode" placeholder="输入 8 位邀请码" maxlength="12"></label>
+          <button id="joinHouseholdBtn" class="btn secondary full">加入已有家庭</button>
+          <p id="householdMessage" class="hint"></p>
+        </div>
+      </section>
+
+      <section id="mainView" class="hidden">
+        <div class="welcome-row"><div><div class="eyebrow" id="todayLabel">HOME INVENTORY</div><h1>今天家里有什么？</h1><p class="muted" id="householdLabel">家庭库存总览</p></div><div class="date-pill" id="datePill"></div></div>
+        <div class="summary-grid">
+          <article class="summary-card dark"><span>库存品种</span><strong id="skuCount">0</strong><small>种食品</small></article>
+          <article class="summary-card"><span>在库批次</span><strong id="totalQty">0</strong><small>个有效库存批次</small></article>
+          <article class="summary-card warn"><span>即将过期</span><strong id="expiringCount">0</strong><small>未来 7 天</small></article>
+          <article class="summary-card danger"><span>已过期</span><strong id="expiredCount">0</strong><small>请及时检查</small></article>
+        </div>
+
+        <div class="section-heading"><div><div class="eyebrow">ATTENTION</div><h2>需要留意</h2></div><button class="text-btn" data-tab="expiry">查看全部 →</button></div>
+        <div id="alertList" class="alert-list"></div>
+
+        <div class="section-heading inventory-heading"><div><div class="eyebrow">YOUR STOCK</div><h2>库存清单</h2></div><button id="quickAddBtn" class="btn primary small">＋ 添加食品</button></div>
+        <div class="filter-row"><input id="searchInput" class="search-input" placeholder="搜索食品名称…"><select id="categoryFilter" class="filter-select"><option value="全部">全部分类</option></select></div>
+        <div id="inventoryList" class="inventory-list"></div>
+      </section>
+
+      <section id="expiryView" class="hidden page-view">
+        <div class="eyebrow">EXPIRY CONTROL</div><h1>保质期管理</h1><p class="muted">按批次追踪食品保质期，优先消耗最早到期的库存。</p>
+        <div class="expiry-tabs"><button class="active" data-expiry="all">全部</button><button data-expiry="expired">已过期</button><button data-expiry="soon">7天内</button><button data-expiry="later">其他</button></div>
+        <div id="expiryList" class="inventory-list"></div>
+      </section>
+
+      <section id="recordsView" class="hidden page-view">
+        <div class="eyebrow">STOCK MOVEMENTS</div><h1>进销存记录</h1><p class="muted">记录每一次采购入库、家庭消耗和损耗。</p>
+        <div class="record-actions"><button id="inboundBtn" class="btn primary">＋ 入库</button><button id="outboundBtn" class="btn secondary">－ 出库</button></div>
+        <div id="transactionList" class="transaction-list"></div>
+      </section>
+
+      <section id="settingsView" class="hidden page-view">
+        <div class="eyebrow">SETTINGS</div><h1>家庭设置</h1><p class="muted">管理家庭成员和数据连接。</p>
+        <div class="settings-card"><span class="settings-icon">⌂</span><div><strong id="settingsHousehold">家庭空间</strong><p class="muted">共享邀请码</p><code id="settingsInvite">未连接</code></div><button id="copyInviteBtn" class="btn secondary small">复制</button></div>
+        <div class="settings-card"><span class="settings-icon">☁</span><div><strong>云端同步</strong><p class="muted" id="syncStatus">正在检查连接…</p></div><span class="status-dot"></span></div>
+        <button id="signOutBtn" class="btn danger-outline full">退出登录</button>
+        <p class="tiny-note">GPT-Food 第一版 · 家庭库存基础版</p>
+      </section>
+    </main>
+
+    <nav id="bottomNav" class="bottom-nav hidden">
+      <button class="nav-item active" data-tab="home"><span>⌂</span><small>首页</small></button>
+      <button class="nav-item" data-tab="expiry"><span>◷</span><small>保质期</small></button>
+      <button class="nav-item" data-tab="records"><span>⇄</span><small>进销存</small></button>
+      <button class="nav-item" data-tab="settings"><span>⚙</span><small>设置</small></button>
+    </nav>
+  </div>
+
+  <dialog id="foodDialog" class="modal"><form id="foodForm" method="dialog"><div class="modal-head"><div><div class="eyebrow">NEW STOCK ITEM</div><h2 id="foodDialogTitle">添加食品</h2></div><button type="button" class="close-btn" data-close="foodDialog">×</button></div>
+    <label>食品名称<input id="foodName" required placeholder="例如：鲜牛奶"></label>
+    <div class="form-grid"><label>分类<select id="foodCategory"></select></label><label>计量单位<select id="foodUnit"><option>个</option><option>袋</option><option>盒</option><option>瓶</option><option>包</option><option>kg</option><option>g</option><option>L</option><option>ml</option><option>份</option></select></label></div>
+    <label>存放位置<select id="foodLocation"><option>冰箱冷藏室</option><option>冰箱冷冻室</option><option>食品储物柜</option><option>其他</option></select></label>
+    <div class="form-grid"><label>入库数量<input id="foodQty" type="number" min="0.01" step="0.01" required value="1"></label><label>采购单价（¥）<input id="foodCost" type="number" min="0" step="0.01" placeholder="选填"></label></div>
+    <div class="form-grid"><label>采购日期<input id="foodPurchaseDate" type="date" required></label><label>保质期至<input id="foodExpiryDate" type="date"></label></div>
+    <label>备注<input id="foodNote" placeholder="品牌、规格或其他信息"></label>
+    <button class="btn primary full" type="submit">保存并入库</button><p id="foodFormMessage" class="hint"></p>
+  </form></dialog>
+
+  <dialog id="movementDialog" class="modal"><form id="movementForm" method="dialog"><div class="modal-head"><div><div class="eyebrow" id="movementEyebrow">STOCK MOVEMENT</div><h2 id="movementTitle">食品出库</h2></div><button type="button" class="close-btn" data-close="movementDialog">×</button></div>
+    <label>选择食品<select id="movementFood" required></select></label><label>数量<input id="movementQty" type="number" min="0.01" step="0.01" required value="1"></label><label>备注<input id="movementNote" placeholder="例如：晚餐消耗"></label><button class="btn primary full" type="submit" id="movementSubmit">确认出库</button><p id="movementMessage" class="hint"></p>
+  </form></dialog>
+
+  <div id="toast" class="toast" role="status"></div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="app.js"></script>
+</body>
+</html>
