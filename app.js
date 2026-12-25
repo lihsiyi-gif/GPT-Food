@@ -1,6 +1,6 @@
 /* GPT-Food v0.1 — configure SUPABASE_URL and SUPABASE_ANON_KEY below after creating the cloud project. */
-const SUPABASE_URL = "YOUR_SUPABASE_URL";
-const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
+const SUPABASE_URL = "https://skzxrjqrwucczjbfnysn.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_Xb6wpoH4BwjR_wbG_BzF4Q_7cfz8InP";
 const CATEGORIES = ["肉类","海鲜","蔬菜","水果","乳制品","蛋类","粮油调味","冷冻食品","饮料","零食","其他"];
 const EMOJI = {肉类:"🥩",海鲜:"🐟",蔬菜:"🥬",水果:"🍎",乳制品:"🥛",蛋类:"🥚",粮油调味:"🫙",冷冻食品:"🧊",饮料:"🧃",零食:"🍪",其他:"🧺"};
 const $ = id => document.getElementById(id);
